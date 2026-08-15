@@ -4,11 +4,13 @@
     // import transactions store
     import { useTransactionsStore } from '~/store/transactions'
 
+
+
     const categoriesStore = useCategoriesStore()
     const { categories, updateCategory } = categoriesStore
 
     const transactionsStore = useTransactionsStore()
-    const { currentYearTransactionsByMonth } = transactionsStore
+    const { currentYearTransactionsByMonth, getAllTransactions, getTransactionsByMonth } = transactionsStore
     
     // get route
     const route = useRoute()
@@ -237,6 +239,8 @@
 
     // before mount get transactions
     onMounted(async () => {
+        await getAllTransactions({ year: Number(year) })
+        getTransactionsByMonth()
         sortTransaction()
     })
     

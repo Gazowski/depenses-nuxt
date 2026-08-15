@@ -1,7 +1,7 @@
 <template>
     <div class="grid p-component">
         <div class="col-fixe " style="width: 14rem;">
-            <Navigation />
+            <Navigation @see-all="$emit('seeAll')" />
         </div>
         <div class="col col-right">
             <slot />

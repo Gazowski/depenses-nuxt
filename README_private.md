@@ -28,4 +28,6 @@ user can upload a csv file with transactions. the app will parse the file and st
 - health
 - home
 - leisure
+- mortgage
 - unknown
+- ignore

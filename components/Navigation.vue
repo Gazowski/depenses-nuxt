@@ -1,48 +1,57 @@
 <script setup>
     // import transactions store
     import { useTransactionsStore } from '~/store/transactions'
+    import { storeToRefs } from 'pinia'
 
     const transactionsStore = useTransactionsStore()
-    const { currentYearTransactionsByMonth, getTransactionsByMonth } = transactionsStore
-    // a ref for the navigation menu
-    const navigationMenu = ref(false)
+    const { availableYears } = storeToRefs(transactionsStore)
 
-    // get current year
-    const currentYear = new Date().getFullYear()
+    // loading state for the menu
+    const loading = ref(true)
 
-    // add a computed for existing months, set to keys of currentYearTransactionsByMonth
-    const existingMonths = computed(() => {
-        if (!currentYearTransactionsByMonth.value) return;
-        
-        return Object.keys(currentYearTransactionsByMonth.value)
+    // build the hierarchical model compatible with PanelMenu
+    // each year is a root item with month children
+    const menuModel = computed(() => {
+        const years = availableYears.value
+        if (!Array.isArray(years)) return []
+
+        return years.map((year) => ({
+            key: String(year.year),
+            label: String(year.year),
+            items: (year.months || []).map((month) => ({
+                label: globalMonths()[month],
+                to: `/year-${year.year}/${globalMonths()[month]}`,
+            })),
+        }))
     })
 
-    const monthMenu = computed(() => {
-        if (!existingMonths.value) return;
-        return existingMonths.value.map((month) => {
-            return {
-                label: month,
-                to: `/year-${currentYear}/${month}`,
-            }
-        })
+    onMounted(async () => {
+        loading.value = true
+        await transactionsStore.getAvailableYears()
+        loading.value = false
     })
-
-    
-
 </script>
 <template>
-    <!-- for each month in existing months add a nuxtLink to /currentYear/month -->
-        <Menu :model="monthMenu" class="min-h-screen fixed">
-            <template #start>
-                <h1 class="w-full pb-2 pl-3">{{ currentYear }}</h1>
-                <NuxtLink to="/" class="w-full p-link flex align-items-center  p-3  text-color hover:surface-200 border-noround no-underline">
-                    <div class="flex align-center gap-2">
-                        <i class="pi pi-wallet"></i>
-                        <!-- add Nuxtink to home -->
-                        <span class="text-color font-bold" style="text-decoration: none">Accueil</span>
-                    </div>
-                </NuxtLink>
-            </template>
-        </Menu>
+    <div class="min-h-screen fixed flex flex-column" style="width: 14rem">
+        <div class="p-3 flex flex-column gap-2">
+            <NuxtLink to="/" class="p-link flex align-items-center gap-2 p-3 text-color hover:surface-200 border-noround no-underline w-full">
+                <i class="pi pi-wallet"></i>
+                <span class="text-color font-bold" style="text-decoration: none">Accueil</span>
+            </NuxtLink>
+            <Button label="Tout voir" class="w-full" @click="$emit('seeAll')"/>
+        </div>
 
+        <div class="font-bold px-3 pt-2 pb-1">Navigation</div>
+
+        <div class="px-3 pb-3">
+            <div v-if="loading" class="flex align-items-center gap-2 text-color-secondary">
+                <i class="pi pi-spin pi-spinner"></i>
+                <span>Chargement...</span>
+            </div>
+            <div v-else-if="menuModel.length === 0" class="text-color-secondary">
+                Aucune transaction
+            </div>
+            <PanelMenu v-else :model="menuModel" class="w-full" />
+        </div>
+    </div>
 </template>

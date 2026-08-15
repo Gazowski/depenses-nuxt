@@ -1,5 +1,4 @@
 <script setup>
-import Papa from 'papaparse'
 import slugify from 'slugify'
 // import category store
 import { useCategoriesStore } from '~/store/categories'
@@ -167,7 +166,8 @@ const handleFileUpload = async (e) => {
     // parse the csv file, for each row, find the date and the amount
     // position of the date can be different depending on the bank but date format is always the same MM/DD/YYYY
     console.log('e.target',e.target)
-    Papa.parse(e.target.files[0], {
+    const Papa = await import('papaparse')
+    Papa.default.parse(e.target.files[0], {
         encoding: 'iso-8859-1',
         complete: async function(results) {
             const data = results.data

@@ -8,7 +8,18 @@ export const useTransactionsStore = defineStore('transactions', () => {
         const currentYearTransactions = reactive({});
         const currentYearTransactionsByMonth = reactive({});
         const currentYearSortedTransactions = reactive({});
+        const availableYears = ref([]);
     
+        async function getAvailableYears () {
+            availableYears.value = await fetch('/read/years')
+            .then(response => response.json())
+            .then(data => data)
+            .catch(error => {
+                console.error(`Fetch error: ${error}`);
+                return [];
+            });
+        }
+
         async function getAllTransactions (params) {
             currentYearTransactions.value =  await fetch('/read/transactions', {
                 method: 'POST',
@@ -108,6 +119,8 @@ export const useTransactionsStore = defineStore('transactions', () => {
         return {
             currentYearTransactions,
             currentYearTransactionsByMonth,
+            availableYears,
+            getAvailableYears,
             getAllTransactions,
             updateTransaction,
             getTransactionsByMonth,

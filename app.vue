@@ -16,16 +16,24 @@
     await getAllTransactions({
       // get current year
       year: new Date().getFullYear(),
+
     });
 
     getTransactionsByMonth();
     await sortYearTransactionsByCategory();
   });
+
+  const getAll = async () => {
+    console.log('getAll');
+    getAllTransactions();
+    getTransactionsByMonth();
+    await sortYearTransactionsByCategory();
+  };
 </script>
 
 <template>
   <div>
-    <NuxtLayout>
+    <NuxtLayout @see-all="getAll">
       <NuxtPage />
     </NuxtLayout>
   </div>

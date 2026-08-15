@@ -4,6 +4,7 @@ import InputText from 'primevue/inputtext'
 import Toast from 'primevue/toast'
 import ToastService from 'primevue/toastservice'
 import Menu from 'primevue/menu';
+import PanelMenu from 'primevue/panelmenu';
 import Card from 'primevue/card';
 import DataTable from 'primevue/datatable';
 import Column from 'primevue/column';
@@ -21,6 +22,7 @@ export default defineNuxtPlugin(nuxtApp => {
     nuxtApp.vueApp.component('InputText', InputText)
     nuxtApp.vueApp.component('Toast', Toast)
     nuxtApp.vueApp.component('Menu', Menu)
+    nuxtApp.vueApp.component('PanelMenu', PanelMenu)
     nuxtApp.vueApp.component('Card', Card)
     nuxtApp.vueApp.component('DataTable', DataTable)
     nuxtApp.vueApp.component('Column', Column)
