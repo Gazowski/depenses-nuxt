@@ -1,8 +1,21 @@
 this is a web app to overview personal finance.
  ## TODO
-- [ ] add a color for categories (DB)
-- [ ] add a type for categories (DB)
-- [ ] add a button to delete all transactions
+- [ ] pour la catégorisation des inconnus. 
+  - [ ] récuperer toutes les transactions inconnus
+  - [ ] boucler sur ces transactions , récuperer leur description
+  - [ ] a l'aide de l'IA et de la base de donnée de catégorie faire une proposition de catégorisation
+  - [ ] valider la catégorisation par une intervention humaine ou proposer une correction par l'humain (select des catérogie existante)
+  - [ ] une fois la catégorie choisie, lister toutes les autres transactions qui ont la meme description, les afficher dans une liste avec chacun une case a cocher (coché par défaut) et inviter l'utilisateur a associé les transactions coché par l'utilisateur
+  - [ ] associer les transactions a la catégorie
+  - [ ] passer a la prochaine transaction 'inconnue' (prochain tour de la boucle)
+- [ ] ajouter un bouton pour catégoriser les transactions inconnues
+- [ ] créer une page pour gérer la catégorisation des transactions inconnues
+
+  - a déterminer
+    - [ ] choix de LLM pour traiter la catégorisation
+    - [ ] faire la prompt
+
+---
 
 ## Features
 - [ ] upload csv file

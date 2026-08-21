@@ -38,6 +38,10 @@
                 <i class="pi pi-wallet"></i>
                 <span class="text-color font-bold" style="text-decoration: none">Accueil</span>
             </NuxtLink>
+            <NuxtLink to="/overview" class="p-link flex align-items-center gap-2 p-3 text-color hover:surface-200 border-noround no-underline w-full">
+                <i class="pi pi-chart-line"></i>
+                <span class="text-color font-bold" style="text-decoration: none">Vue d'ensemble</span>
+            </NuxtLink>
             <Button label="Tout voir" class="w-full" @click="$emit('seeAll')"/>
         </div>
 

@@ -13,6 +13,7 @@ import Dropdown from 'primevue/dropdown';
 import Chart from 'primevue/chart';
 import ScrollPanel from 'primevue/scrollpanel';
 import FileUpload from 'primevue/fileupload';
+import SelectButton from 'primevue/selectbutton';
 
 
 export default defineNuxtPlugin(nuxtApp => {
@@ -31,6 +32,7 @@ export default defineNuxtPlugin(nuxtApp => {
     nuxtApp.vueApp.component('Chart', Chart)
     nuxtApp.vueApp.component('ScrollPanel', ScrollPanel)
     nuxtApp.vueApp.component('FileUpload', FileUpload)
+    nuxtApp.vueApp.component('SelectButton', SelectButton)
 
     //other components that you need
 })

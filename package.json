@@ -8,7 +8,8 @@
     "generate": "nuxt generate --dotenv .env.prod",
     "generate:dev": "nuxt generate --dotenv .env",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "integrate": "node prisma/integrate-releves.js"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",

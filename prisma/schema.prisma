@@ -15,6 +15,7 @@ datasource db {
 // add relation to categorie. a transaction can only have one categorie
 model Transaction {
   id              String     @id @default(uuid())
+  transactionId   String?    @unique
   transactionDate String
   year            Int
   month           Int

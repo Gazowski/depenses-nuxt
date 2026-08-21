@@ -9,6 +9,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
         const currentYearTransactionsByMonth = reactive({});
         const currentYearSortedTransactions = reactive({});
         const availableYears = ref([]);
+        const overviewData = ref([]);
     
         async function getAvailableYears () {
             availableYears.value = await fetch('/read/years')
@@ -116,15 +117,27 @@ export const useTransactionsStore = defineStore('transactions', () => {
 
         }
     
+        async function getOverviewData (months = 6) {
+            overviewData.value = await fetch(`/read/overview?months=${months}`)
+            .then(response => response.json())
+            .then(data => data)
+            .catch(error => {
+                console.error(`Fetch error: ${error}`);
+                return [];
+            });
+        }
+
         return {
             currentYearTransactions,
             currentYearTransactionsByMonth,
             availableYears,
+            overviewData,
             getAvailableYears,
             getAllTransactions,
             updateTransaction,
             getTransactionsByMonth,
             currentYearSortedTransactions,
-            sortYearTransactionsByCategory
+            sortYearTransactionsByCategory,
+            getOverviewData
         }
     });
