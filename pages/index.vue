@@ -1,13 +1,16 @@
 <script setup>
+import { storeToRefs } from 'pinia'
 import { useCategoriesStore } from '~/store/categories'
 import { useTransactionsStore } from '~/store/transactions'
 import { useToast } from "primevue/usetoast";
-import { useCsvImport } from '~/composables/useCsvImport'
+import { useCsvImport, assignCategories } from '~/composables/useCsvImport'
+import ConflictResolutionDialog from '~/components/ConflictResolutionDialog.vue'
 
 const toast = useToast()
 
 const categoriesStore = useCategoriesStore()
-const { categories } = categoriesStore
+const { categories } = storeToRefs(categoriesStore)
+const { getAllCategories } = categoriesStore
 
 const transactionsStore = useTransactionsStore()
 const { currentYearSortedTransactions } = transactionsStore
@@ -18,6 +21,12 @@ const displayImportModal = ref(false)
 const selectedFile = ref(null)
 const fileInputRef = ref(null)
 const isImporting = ref(false)
+
+// Résolution des conflits de catégories (déléguée au composant ConflictResolutionDialog)
+const displayConflictModal = ref(false)
+const conflicts = ref([])
+const pendingTransactions = ref([])
+const ignoredCount = ref(0)
 
 const chartData = computed(() => {
     if (!currentYearSortedTransactions.value) return;
@@ -143,12 +152,66 @@ function onFileSelected(event) {
     selectedFile.value = event.target.files[0] || null
 }
 
+/**
+ * Envoie `pendingTransactions` au serveur, affiche le retour utilisateur et
+ * recharge les graphiques. Appelé uniquement lorsqu'il n'y a plus de conflit.
+ */
+async function sendTransactions(transactions, ignored) {
+    if (!transactions.length) return
+
+    const response = await fetch(`/create/transaction`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(transactions)
+    })
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+    }
+
+    const result = await response.json()
+    const count = result?.count ?? 0
+    const alreadyPresent = transactions.length - count
+
+    toast.add({
+        severity: 'success',
+        summary: 'Import réussi',
+        detail: `${count} transaction(s) téléversée(s), ${ignored} ignorée(s), ${alreadyPresent} déjà présente(s)`,
+        life: 5000,
+    })
+
+    // Recharger les transactions pour mettre à jour les graphiques
+    await transactionsStore.getAllTransactions({ year: new Date().getFullYear() })
+    transactionsStore.getTransactionsByMonth()
+    await transactionsStore.sortYearTransactionsByCategory()
+
+    closeImportModal()
+}
+
+async function onConflictResolved({ transactions, ignoredCount: ignored }) {
+    displayConflictModal.value = false
+    try {
+        await sendTransactions(transactions, ignored)
+    } catch (error) {
+        console.error(`Import error: ${error}`)
+        toast.add({ severity: 'error', summary: 'Erreur', detail: "Échec de l'import", life: 5000 })
+    }
+}
+
+function onConflictCancelled() {
+    conflicts.value = []
+    pendingTransactions.value = []
+}
+
 async function importFile() {
     if (!selectedFile.value || isImporting.value) return
     isImporting.value = true
 
     try {
         const { transactions, ignored, errors } = await parseCsvFile(selectedFile.value)
+        ignoredCount.value = ignored.length
 
         if (errors.length > 0) {
             toast.add({ severity: 'error', summary: 'Erreur', detail: errors[0], life: 5000 })
@@ -160,35 +223,21 @@ async function importFile() {
             return
         }
 
-        const response = await fetch(`/create/transaction`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(transactions)
-        })
+        // Charge les catégories puis assigne via matching par mots-clés
+        await getAllCategories()
+        const result = assignCategories(transactions, categories.value)
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`)
+        pendingTransactions.value = result.transactions
+        conflicts.value = result.conflicts
+
+        if (conflicts.value.length > 0) {
+            // Ferme la modal d'import et ouvre la modal de résolution de conflit
+            displayImportModal.value = false
+            displayConflictModal.value = true
+            return
         }
 
-        const result = await response.json()
-        const count = result?.count ?? 0
-        const alreadyPresent = transactions.length - count
-
-        toast.add({
-            severity: 'success',
-            summary: 'Import réussi',
-            detail: `${count} transaction(s) téléversée(s), ${ignored.length} ignorée(s), ${alreadyPresent} déjà présente(s)`,
-            life: 5000,
-        })
-
-        // Recharger les transactions pour mettre à jour les graphiques
-        await transactionsStore.getAllTransactions({ year: new Date().getFullYear() })
-        transactionsStore.getTransactionsByMonth()
-        await transactionsStore.sortYearTransactionsByCategory()
-
-        closeImportModal()
+        await sendTransactions(result.transactions, ignored.length)
     } catch (error) {
         console.error(`Import error: ${error}`)
         toast.add({ severity: 'error', summary: 'Erreur', detail: "Échec de l'import", life: 5000 })
@@ -220,6 +269,15 @@ async function importFile() {
             <Button label="Importer" icon="pi pi-check" :disabled="!selectedFile || isImporting" @click="importFile" />
         </template>
     </Dialog>
+
+    <ConflictResolutionDialog
+        v-model:visible="displayConflictModal"
+        v-model:conflicts="conflicts"
+        v-model:pending-transactions="pendingTransactions"
+        :ignored-count="ignoredCount"
+        @resolved="onConflictResolved"
+        @cancelled="onConflictCancelled"
+    />
 
     <div class="grid">
         <div class="col">

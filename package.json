@@ -9,7 +9,8 @@
     "generate:dev": "nuxt generate --dotenv .env",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "integrate": "node prisma/integrate-releves.js"
+    "integrate": "node prisma/integrate-releves.js",
+    "assign-categories": "node prisma/assign-categories.js"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",

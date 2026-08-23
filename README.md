@@ -55,6 +55,29 @@ node prisma/integrate-csv.js "archive/archive-converti.csv"
 
 ---
 
+### `prisma/assign-categories.js` — Catégorisation rétroactive des transactions « unknown »
+
+Recatégorise automatiquement les transactions déjà présentes en base et ayant
+la catégorie `unknown`. Applique la même logique de matching par mots-clés que
+l'import (`matchCategories` / `assignCategories`) :
+
+- **0 correspondance** → la transaction reste en `unknown`
+- **1 correspondance** → la catégorie est assignée
+- **N correspondances (conflit)** → le conflit est signalé et la transaction reste en `unknown` (à corriger manuellement)
+
+```bash
+# Dry-run (vérification sans écriture)
+node prisma/assign-categories.js --dry-run
+
+# Catégorisation réelle
+node prisma/assign-categories.js
+
+# Ou via npm
+npm run assign-categories
+```
+
+---
+
 ## Nuxt 3
 
 Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.

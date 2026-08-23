@@ -1,4 +1,5 @@
 import slugify from 'slugify'
+import { matchCategories } from '~/lib/matchCategories.mjs'
 
 const FORMAT_PC_FINANCE = 'pcf'
 const FORMAT_MANUVIE = 'manuvie'
@@ -120,9 +121,34 @@ function normalizeRow(row, mapping) {
       month,
       description,
       amount: numericAmount,
-      categorieId: numericAmount > 0 ? 'income' : 'unknown',
     },
   }
+}
+
+/**
+ * Assigne une catégorie à chaque transaction via `matchCategories`.
+ * Retourne `{ transactions, conflicts }` :
+ * - `transactions` : transactions sans conflit, avec `categorieId` résolu.
+ * - `conflicts` : liste de `{ transaction, description, categories }`.
+ */
+export function assignCategories(transactions, categories) {
+  const assigned = []
+  const conflicts = []
+
+  for (const transaction of transactions || []) {
+    const result = matchCategories(transaction.description, categories)
+    if (result.conflicts) {
+      conflicts.push({
+        transaction,
+        description: transaction.description,
+        categories: result.conflicts[0].categories,
+      })
+    } else {
+      assigned.push({ ...transaction, categorieId: result.categorieId })
+    }
+  }
+
+  return { transactions: assigned, conflicts }
 }
 
 export function useCsvImport() {

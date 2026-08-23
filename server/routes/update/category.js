@@ -5,11 +5,16 @@ import { PrismaClient } from "@prisma/client";
 export default defineEventHandler(async (event) => {
     const category = await readBody(event);
     const prisma = new PrismaClient();
+
+    // Séparer l'identifiant (utilisé dans `where`) des champs modifiables
+    // pour éviter de passer la clé primaire dans `data` (non modifiable).
+    const { id, ...data } = category || {};
+
     const updateCategory = await prisma.category.update({
         where: {
-            id: category.id,
+            id,
         },
-        data: category,
+        data,
     })
     .catch((error) => {
         console.log(error);
