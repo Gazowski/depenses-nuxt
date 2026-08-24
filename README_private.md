@@ -1,6 +1,6 @@
 this is a web app to overview personal finance.
  ## TODO
-- avec le skill PRD, créer un skill PRD-04-assignation-transaction.md. 
+- avec le skill PRD, créer un skill PRD-0-assignation-transaction.md. 
 mission: lors de chaque import de transaction via un fichier csv, associe chaque transaction a une catégorie.
 * pour associer une catégorie est associé a une transaction quand un de ses keywords est contenu dans la description de la transaction.
 * si aucun mot clé ne figure dans la description, la transaction est catégoriser dans 'unknow'

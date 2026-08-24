@@ -1,4 +1,5 @@
 <script setup>
+    import { storeToRefs } from 'pinia'
     // import categories store
     import { useCategoriesStore } from '~/store/categories'
     // import transactions store
@@ -7,7 +8,8 @@
 
 
     const categoriesStore = useCategoriesStore()
-    const { categories, updateCategory } = categoriesStore
+    const { categories } = storeToRefs(categoriesStore)
+    const { getAllCategories, updateCategory } = categoriesStore
 
     const transactionsStore = useTransactionsStore()
     const { currentYearTransactionsByMonth, getAllTransactions, getTransactionsByMonth } = transactionsStore
@@ -144,6 +146,7 @@
     // add total amount for each category
     
     const sortTransaction = () =>  {
+        if (!categories.value || !transactionsList.value) return
         categories.value.forEach((category) => {
             const transactions = transactionsList.value.filter((transaction) => transaction.categorieId == category.id)
             // add total amount for each category
@@ -239,6 +242,7 @@
 
     // before mount get transactions
     onMounted(async () => {
+        await getAllCategories()
         await getAllTransactions({ year: Number(year) })
         getTransactionsByMonth()
         sortTransaction()

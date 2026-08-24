@@ -13,12 +13,32 @@ export default defineEventHandler(async (event) => {
     // get params from url
     let params = await readBody(event);
 
-    // get all transactions that match the query (check params in url)
-    const transactions = await prisma.transaction.findMany({
-        where: {
-            ...params
-        }
-    })
+    // Extract special params that are not direct Prisma where clauses
+    const { excludeCategorieId, limit, ...whereParams } = params || {};
+
+    // Build the where clause
+    const where = { ...whereParams };
+
+    // Handle excludeCategorieId: convert to NOT filter
+    if (excludeCategorieId) {
+        where.NOT = { categorieId: excludeCategorieId };
+    }
+
+    // Build the query options
+    const queryOptions = {
+        where,
+        include: {
+            categorie: true,
+        },
+    };
+
+    // Handle limit
+    if (limit) {
+        queryOptions.take = limit;
+    }
+
+    // get all transactions that match the query
+    const transactions = await prisma.transaction.findMany(queryOptions);
 
 
     return transactions;
